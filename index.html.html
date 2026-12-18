@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a1530">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Repertorios">
+<meta name="robots" content="noindex,nofollow">
+<title>Repertorios</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4a1530; --plum2:#5e1d3f; --gold:#b8862e; --gold-soft:#e8cf9a;
+  --bg:#faf5f6; --card:#ffffff; --ink:#2b1820; --muted:#7a5c68;
+  --line:#ecdde3; --chip:#f6e9ee; --accent:#8a2453; --ok:#2e7d4f; --error:#b3261e;
+  --shadow:0 2px 10px rgba(74,21,48,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --plum:#2a0e1d; --plum2:#3a1429; --gold:#d9a84e; --gold-soft:#8a6a33;
+    --bg:#180b12; --card:#25121d; --ink:#f5e9ee; --muted:#c4a3b1;
+    --line:#402233; --chip:#331827; --accent:#e58bb4; --ok:#7fc79b; --error:#f2b8b5;
+    --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+
+/* Cabecera */
+.hero{background:linear-gradient(160deg,var(--plum2),var(--plum) 70%);color:#fdf3f6;
+  padding:26px 16px 22px;margin-bottom:0}
+.hero-in{max-width:880px;margin:0 auto;display:flex;gap:18px;align-items:center}
+.hero img{width:104px;height:104px;border-radius:22px;flex:0 0 auto;
+  box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.hero h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px);line-height:1.12;font-weight:700}
+.hero p{margin:0 0 14px;color:#f3d9e2;font-size:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+  border-radius:999px;border:1px solid transparent;font-weight:700;font-size:16px;
+  text-decoration:none;transition:transform .08s ease,background .15s ease}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(180deg,#d9a84e,#b8862e);color:#2b1a05}
+.btn-ghost{background:transparent;color:#fdf3f6;border-color:rgba(253,243,246,.55)}
+.btn-plum{background:var(--plum);color:#fdf3f6}
+.btn-soft{background:var(--chip);color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+@media (max-width:520px){.hero img{width:76px;height:76px;border-radius:18px}.tab{font-size:13.5px;padding:9px 1px;letter-spacing:-.01em}.tab .count{min-width:18px;padding:0 4px;margin-left:3px}}
+
+/* Pestañas */
+.tabs{position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--line)}
+.tabs-in{max-width:880px;margin:0 auto;display:flex;gap:2px;padding:8px 8px}
+.tab{flex:1 1 0;min-width:0;min-height:44px;padding:9px 6px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-weight:700;font-size:16px;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--plum);color:#fdf3f6}
+.tab .count{display:inline-block;min-width:22px;padding:0 6px;margin-left:5px;border-radius:999px;
+  background:var(--gold-soft);color:#4a3205;font-size:13px;line-height:20px;vertical-align:1px}
+
+/* Buscador y filtros */
+.tools{padding:16px 0 4px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
+.search svg{flex:0 0 auto;color:var(--muted)}
+.search input{flex:1;min-height:50px;border:0;background:transparent;color:var(--ink);
+  font:inherit;font-size:17px;outline:none;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{min-height:40px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips-label{width:100%;font-size:13px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);margin-top:6px}
+.result-count{color:var(--muted);font-size:15px;margin:12px 2px 0}
+
+/* Tarjetas de obra */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:21px;line-height:1.2}
+.card .composer{color:var(--muted);font-style:italic;margin-top:-4px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:var(--chip);color:var(--ink)}
+.badge.momento{background:var(--plum);color:#f7e3ec}
+.badge.tono{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.card-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;min-width:44px;padding:9px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.icon-btn.fav[aria-pressed="true"]{color:#c2185b;border-color:#e8a7c3;background:#fdf0f5}
+@media (prefers-color-scheme:dark){.icon-btn.fav[aria-pressed="true"]{background:#3d1629;color:#f48fb1}}
+.icon-btn.primary{background:var(--plum);color:#fdf3f6;border-color:var(--plum);flex:1}
+
+/* Repertorios y listas */
+.section-title{font-size:26px;margin:22px 0 4px}
+.section-sub{color:var(--muted);margin:0 0 6px}
+.rep-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.rep-card h3{margin:0 0 2px;font-size:23px}
+.rep-meta{color:var(--gold);font-weight:700;font-size:15px}
+.rep-desc{color:var(--muted);margin:6px 0 12px}
+.ol{list-style:none;margin:0 0 14px;padding:0;counter-reset:pieza}
+.ol li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid var(--line)}
+.ol li:first-child{border-top:0}
+.ol .num{counter-increment:pieza;flex:0 0 28px;height:28px;border-radius:50%;
+  background:var(--chip);color:var(--accent);font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+.ol .num::before{content:counter(pieza)}
+.ol .t{flex:1;min-width:0}
+.ol .t b{display:block;font-weight:600}
+.ol .t span{color:var(--muted);font-size:14px}
+.ol .dur{color:var(--muted);font-size:14px;white-space:nowrap}
+.row-btn{min-height:40px;min-width:40px;padding:6px 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;
+  padding:28px 20px;text-align:center;color:var(--muted);margin-top:16px}
+.empty .serif{font-size:21px;color:var(--ink);display:block;margin-bottom:6px}
+
+/* Ficha */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 4px;
+  background:none;border:0;color:var(--accent);font-weight:700;font-size:16px}
+.detail h2{font-size:clamp(28px,6vw,36px);margin:2px 0 0;line-height:1.15}
+.detail .composer{font-family:"Playfair Display",Georgia,serif;font-style:italic;
+  font-size:20px;color:var(--muted);margin:2px 0 12px}
+.detail .note{font-size:17px;margin:14px 0}
+.pdf-box{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin:16px 0;box-shadow:var(--shadow)}
+.pdf-box h3{margin:0 0 4px;font-size:20px}
+.pdf-box p{margin:0 0 12px;color:var(--muted)}
+.pdf-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Reproductor */
+.player{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.player h3{margin:0;font-size:20px}
+.player .sub{color:var(--muted);font-size:15px;margin:2px 0 12px}
+.play-row{display:flex;align-items:center;gap:14px}
+.play-btn{flex:0 0 60px;width:60px;height:60px;border-radius:50%;border:0;
+  background:linear-gradient(180deg,var(--plum2),var(--plum));color:#fdf3f6;
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.play-btn:active{transform:scale(.96)}
+.progress-wrap{flex:1;min-width:0}
+.progress-wrap input[type=range]{width:100%}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;
+  font-variant-numeric:tabular-nums;margin-top:2px}
+.sliders{display:grid;grid-template-columns:1fr;gap:6px;margin-top:14px;
+  border-top:1px solid var(--line);padding-top:14px}
+@media (min-width:620px){.sliders{grid-template-columns:1fr 1fr;gap:18px}}
+.slider-row label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.slider-row label output{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;height:36px;background:transparent;width:100%;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--chip)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+  background:var(--accent);border:3px solid var(--card);box-shadow:0 1px 5px rgba(0,0,0,.3);margin-top:-11px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--chip)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
+.player-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.player-foot .hint{color:var(--muted);font-size:14px;flex:1;min-width:180px}
+.loading{color:var(--muted);font-size:15px}
+
+/* Modales */
+.overlay{position:fixed;inset:0;background:rgba(30,8,20,.55);z-index:60;
+  display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:620px){.overlay{align-items:center;padding:20px}}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;
+  overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px
+  calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (min-width:620px){.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 8px;font-size:24px}
+.sheet p{margin:8px 0}
+.sheet ol.steps{margin:10px 0;padding-left:22px}
+.sheet ol.steps li{margin:7px 0}
+.sheet .close-row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.list-choice{display:flex;width:100%;align-items:center;gap:10px;text-align:left;
+  min-height:52px;padding:12px 14px;margin:8px 0;border-radius:14px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.list-choice span{color:var(--muted);font-weight:400;font-size:14px;margin-left:auto}
+.text-input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--ink);font:inherit;padding:10px 14px;margin:8px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:80;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--plum);color:#fdf3f6;padding:13px 20px;border-radius:999px;
+  font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);
+  margin-top:36px;padding-top:16px}
+footer p{margin:6px 0}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap}
+[hidden]{display:none!important}
+
+/* Pantalla de código de acceso */
+.lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:28px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(165deg,var(--plum2),var(--plum) 72%);color:#fdf3f6}
+.lock-card{width:100%;max-width:430px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 48px rgba(0,0,0,.35);
+  padding:30px 26px 26px;text-align:center}
+.lock-card img{width:92px;height:92px;border-radius:20px;box-shadow:var(--shadow)}
+.lock-card h1{margin:16px 0 6px;font-size:clamp(27px,7vw,34px);line-height:1.12}
+.lock-card .lock-sub{margin:0 0 20px;color:var(--muted);font-size:16px}
+.lock-form{display:grid;gap:12px;text-align:left}
+.lock-form label{font-weight:700;font-size:15px}
+.lock-input{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:14px;
+  background:var(--bg);color:var(--ink);font:inherit;font-size:19px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:12px 14px;outline:none}
+.lock-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--chip)}
+.lock-input::placeholder{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+.lock-btn{justify-content:center;width:100%;min-height:54px;font-size:17px}
+.lock-error{min-height:24px;margin:0;color:var(--error);font-weight:600;text-align:center}
+.lock-note{margin:16px 0 0;color:var(--muted);font-size:14px}
+@keyframes lock-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.lock-card.shake{animation:lock-shake .28s ease 2}
+@media (prefers-reduced-motion:reduce){.lock-card.shake{animation:none}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<section class="lock" id="lock-screen" aria-labelledby="lock-title">
+  <div class="lock-card" id="lock-card">
+    <img src="hero.webp" alt="Violín y violonchelo cruzados">
+    <h1 id="lock-title">Repertorios</h1>
+    <p class="lock-sub">Acceso privado. Introduce el código que te han dado para entrar.</p>
+    <form class="lock-form" id="access-form" novalidate>
+      <label for="access-input">Código de acceso</label>
+      <input class="lock-input" id="access-input" type="text" placeholder="Escribe tu código"
+        autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+        aria-describedby="access-error">
+      <p class="lock-error" id="access-error" aria-live="polite"></p>
+      <button class="btn btn-gold lock-btn" id="access-btn" type="submit">Entrar</button>
+    </form>
+    <p class="lock-note">Este móvil recordará el acceso para no pedírtelo cada vez. Puedes salir y bloquearlo cuando quieras desde dentro.</p>
+    <noscript><p class="lock-error">Necesitas activar JavaScript para entrar.</p></noscript>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header class="hero">
+  <div class="hero-in">
+    <img src="hero.webp" alt="Violín y violonchelo cruzados">
+    <div>
+      <h1>Repertorios para bodas y eventos</h1>
+      <p>25 obras clásicas para violín y violonchelo: 24 con partitura en PDF, y todas con pista completa y acompañamiento para tocar encima.</p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" id="btn-guardar" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Guardar en mi móvil
+        </button>
+        <button class="btn btn-ghost" id="btn-salir" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Salir
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-view="obras" aria-selected="true">Obras</button>
+    <button class="tab" role="tab" data-view="repertorios" aria-selected="false">Repertorios</button>
+    <button class="tab" role="tab" data-view="listas" aria-selected="false">Mis listas<span class="count" id="count-listas" hidden>0</span></button>
+    <button class="tab" role="tab" data-view="favoritas" aria-selected="false">Favoritas<span class="count" id="count-favs" hidden>0</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- OBRAS -->
+  <section id="view-obras">
+    <div class="tools">
+      <label class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="buscador" type="search" placeholder="Buscar obra o compositor…" autocomplete="off" aria-label="Buscar obra o compositor">
+      </label>
+      <div class="chips" id="chips-momento" role="group" aria-label="Filtrar por momento">
+        <span class="chips-label">Momento</span>
+      </div>
+      <div class="chips" id="chips-instrumento" role="group" aria-label="Filtrar por instrumento">
+        <span class="chips-label">Instrumento</span>
+      </div>
+      <p class="result-count" id="result-count"></p>
+    </div>
+    <div class="grid" id="grid-obras"></div>
+    <div class="empty" id="obras-vacio" hidden>
+      <span class="serif">Ninguna obra con ese filtro</span>
+      Prueba con otro momento o borra el texto del buscador.
+    </div>
+  </section>
+
+  <!-- FICHA -->
+  <section id="view-ficha" class="detail" hidden></section>
+
+  <!-- REPERTORIOS -->
+  <section id="view-repertorios" hidden>
+    <h2 class="section-title">Repertorios listos por evento</h2>
+    <p class="section-sub">Programas ya montados con su orden y duración estimada. Cópialos a «Mis listas» y ajústalos a vuestro gusto.</p>
+    <div id="lista-repertorios"></div>
+  </section>
+
+  <!-- MIS LISTAS -->
+  <section id="view-listas" hidden>
+    <h2 class="section-title">Mis listas</h2>
+    <p class="section-sub">Vuestros programas para cada evento. Se guardan en este móvil.</p>
+    <button class="btn btn-plum" id="btn-nueva-lista" type="button">+ Nueva lista</button>
+    <div id="lista-listas"></div>
+  </section>
+
+  <!-- FAVORITAS -->
+  <section id="view-favoritas" hidden>
+    <h2 class="section-title">Favoritas</h2>
+    <p class="section-sub">Las obras que marquéis con el corazón, guardadas en este móvil.</p>
+    <div class="grid" id="grid-favoritas"></div>
+    <div class="empty" id="favs-vacio" hidden>
+      <span class="serif">Todavía no hay favoritas</span>
+      Pulsa el corazón en cualquier obra y aparecerá aquí.
+    </div>
+  </section>
+
+  <footer>
+    <p>En esta versión compartible no se suben archivos: la subida de archivos propios está en la versión privada.</p>
+    <p>Partituras de ediciones de dominio público de <a href="https://imslp.org" target="_blank" rel="noopener">IMSLP</a>. Pistas generadas con instrumentos muestreados (piano, violín, violonchelo y cuerdas): el tema principal en bucle para practicar, no grabaciones reales. Cambiador de tono y tempo con <a href="https://github.com/cutterbl/SoundTouchJS" target="_blank" rel="noopener">SoundTouchJS</a> (LGPL-2.1).</p>
+  </footer>
+</main>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+</div>
+
+<script src="soundtouch.js"></script>
+<script>
+"use strict";
+const PIECES = [{"id": 1, "titulo": "Canon en re mayor", "compositor": "Pachelbel", "instrumento": "duo", "momentos": ["entrada", "firmas"], "tonalidad": "Re mayor", "duracion": 3.5, "nota": "La entrada clásica por excelencia: funciona con violín, violonchelo o a dúo sobre el bajo que se repite. También muy pedida en las firmas.", "pdf": "01-canon.pdf", "pdfDesc": "Partitura completa (Canon y Giga)", "imslp": "https://imslp.org/wiki/Canon_and_Gigue_in_D_major%2C_P.37_%28Pachelbel%2C_Johann%29", "audioAcomp": "01-canon-acomp.mp3", "audioCompleta": "01-canon-completa.mp3", "durAcomp": 113, "durCompleta": 113}, {"id": 2, "titulo": "Coro nupcial (Lohengrin)", "compositor": "Wagner", "instrumento": "duo", "momentos": ["entrada"], "tonalidad": "Si bemol mayor", "duracion": 3, "nota": "El «ya vienen los novios» de toda la vida, para la entrada de la novia. Solemne y muy reconocible.", "pdf": "02-coro-nupcial.pdf", "pdfDesc": "Arreglo para violín, violonchelo y piano, con partes", "imslp": "https://imslp.org/wiki/Lohengrin%2C_WWV_75_%28Wagner%2C_Richard%29", "audioAcomp": "02-coro-nupcial-acomp.mp3", "audioCompleta": "02-coro-nupcial-completa.mp3", "durAcomp": 122, "durCompleta": 122}, {"id": 3, "titulo": "Marcha del Príncipe de Dinamarca", "compositor": "Clarke", "instrumento": "duo", "momentos": ["entrada", "salida"], "tonalidad": "Re mayor", "duracion": 3, "nota": "Fanfarria brillante para una entrada o salida con empaque. En IMSLP no hay edición de dominio público, por eso solo lleva enlace.", "pdf": null, "pdfDesc": null, "imslp": "https://imslp.org/wiki/Prince_of_Denmark%27s_March_%28Clarke%2C_Jeremiah%29", "audioAcomp": "03-marcha-principe-acomp.mp3", "audioCompleta": "03-marcha-principe-completa.mp3", "durAcomp": 114, "durCompleta": 114}, {"id": 4, "titulo": "La llegada de la Reina de Saba", "compositor": "Händel", "instrumento": "duo", "momentos": ["entrada", "salida"], "tonalidad": "Si bemol mayor", "duracion": 3, "nota": "Alegre y luminosa, ideal para entrar o para salir ya casados entre aplausos.", "pdf": "04-reina-de-saba.pdf", "pdfDesc": "Partitura orquestal de la Sinfonía de la Reina de Saba", "imslp": "https://imslp.org/wiki/Solomon%2C_HWV_67_%28Handel%2C_George_Frideric%29", "audioAcomp": "04-reina-de-saba-acomp.mp3", "audioCompleta": "04-reina-de-saba-completa.mp3", "durAcomp": 112, "durCompleta": 112}, {"id": 5, "titulo": "Jesús, alegría de los hombres", "compositor": "Bach", "instrumento": "duo", "momentos": ["entrada", "firmas"], "tonalidad": "Sol mayor", "duracion": 3.5, "nota": "Serena y luminosa, con el balanceo de tresillos del acompañamiento. Muy usada en entradas tranquilas y en las firmas.", "pdf": "05-jesus-alegria.pdf", "pdfDesc": "Arreglo para instrumento agudo y piano (con coro)", "imslp": "https://imslp.org/wiki/Herz_und_Mund_und_Tat_und_Leben%2C_BWV_147_%28Bach%2C_Johann_Sebastian%29", "audioAcomp": "05-jesus-alegria-acomp.mp3", "audioCompleta": "05-jesus-alegria-completa.mp3", "durAcomp": 126, "durCompleta": 126}, {"id": 6, "titulo": "Ave María", "compositor": "Schubert", "instrumento": "duo", "momentos": ["firmas"], "tonalidad": "Si bemol mayor", "duracion": 3.5, "nota": "La pieza de las firmas y del momento más emotivo de la ceremonia. En dúo suena especialmente bien repartiendo frases.", "pdf": "06-ave-maria.pdf", "pdfDesc": "Violín y piano, con parte de violín", "imslp": "https://imslp.org/wiki/Ave_Maria%2C_D.839_%28Schubert%2C_Franz%29", "audioAcomp": "06-ave-maria-acomp.mp3", "audioCompleta": "06-ave-maria-completa.mp3", "durAcomp": 138, "durCompleta": 138}, {"id": 7, "titulo": "Aria de la Suite n.º 3", "compositor": "Bach", "instrumento": "duo", "momentos": ["firmas", "cena"], "tonalidad": "Re mayor", "duracion": 3.5, "nota": "Calma absoluta: perfecta para las firmas o para una cena elegante sin tapar la conversación.", "pdf": "07-aria-bach.pdf", "pdfDesc": "Violín y piano", "imslp": "https://imslp.org/wiki/Orchestral_Suite_No.3_in_D_major%2C_BWV_1068_%28Bach%2C_Johann_Sebastian%29", "audioAcomp": "07-aria-bach-acomp.mp3", "audioCompleta": "07-aria-bach-completa.mp3", "durAcomp": 121, "durCompleta": 121}, {"id": 8, "titulo": "Meditación de Thaïs", "compositor": "Massenet", "instrumento": "vln", "momentos": ["firmas", "coctel"], "tonalidad": "Re mayor", "duracion": 5, "nota": "La gran pieza de lucimiento del violín: cantable, expresiva y muy pedida en firmas y cóctel.", "pdf": "08-meditacion-thais.pdf", "pdfDesc": "Violín y piano, con parte de violín", "imslp": "https://imslp.org/wiki/Tha%C3%AFs_%28Massenet%2C_Jules%29", "audioAcomp": "08-meditacion-thais-acomp.mp3", "audioCompleta": "08-meditacion-thais-completa.mp3", "durAcomp": 117, "durCompleta": 117}, {"id": 9, "titulo": "El cisne", "compositor": "Saint-Saëns", "instrumento": "cel", "momentos": ["firmas", "cena"], "tonalidad": "Sol mayor", "duracion": 3, "nota": "La pieza insignia del violonchelo: melodía larga sobre arpegios de piano. Emotiva en firmas y cena.", "pdf": "09-el-cisne.pdf", "pdfDesc": "Violonchelo y piano, con parte de violonchelo", "imslp": "https://imslp.org/wiki/Le_carnaval_des_animaux_%28Saint-Sa%C3%ABns%2C_Camille%29", "audioAcomp": "09-el-cisne-acomp.mp3", "audioCompleta": "09-el-cisne-completa.mp3", "durAcomp": 138, "durCompleta": 138}, {"id": 10, "titulo": "Largo (Ombra mai fu)", "compositor": "Händel", "instrumento": "duo", "momentos": ["firmas"], "tonalidad": "Fa mayor", "duracion": 3.5, "nota": "Solemne y serena, para el momento de las firmas o una lectura. Muy agradecida a dúo.", "pdf": "10-largo.pdf", "pdfDesc": "Violín y piano, con parte de violín", "imslp": "https://imslp.org/wiki/Serse%2C_HWV_40_%28Handel%2C_George_Frideric%29", "audioAcomp": "10-largo-acomp.mp3", "audioCompleta": "10-largo-completa.mp3", "durAcomp": 125, "durCompleta": 125}, {"id": 11, "titulo": "Marcha nupcial", "compositor": "Mendelssohn", "instrumento": "duo", "momentos": ["salida"], "tonalidad": "Do mayor", "duracion": 3, "nota": "La salida triunfal de siempre, justo al terminar la ceremonia.", "pdf": "11-marcha-nupcial.pdf", "pdfDesc": "Violín, violonchelo y piano, con partes", "imslp": "https://imslp.org/wiki/A_Midsummer_Night%27s_Dream%2C_Op.61_%28Mendelssohn%2C_Felix%29", "audioAcomp": "11-marcha-nupcial-acomp.mp3", "audioCompleta": "11-marcha-nupcial-completa.mp3", "durAcomp": 110, "durCompleta": 110}, {"id": 12, "titulo": "La Réjouissance", "compositor": "Händel", "instrumento": "duo", "momentos": ["salida"], "tonalidad": "Re mayor", "duracion": 2.5, "nota": "Festiva y con brillo barroco, una alternativa a la Marcha nupcial para salir.", "pdf": "12-la-rejouissance.pdf", "pdfDesc": "Partitura completa de la obra; La Réjouissance es el n.º 4", "imslp": "https://imslp.org/wiki/Music_for_the_Royal_Fireworks%2C_HWV_351_%28Handel%2C_George_Frideric%29", "audioAcomp": "12-la-rejouissance-acomp.mp3", "audioCompleta": "12-la-rejouissance-completa.mp3", "durAcomp": 111, "durCompleta": 111}, {"id": 13, "titulo": "La primavera (Allegro)", "compositor": "Vivaldi", "instrumento": "vln", "momentos": ["salida", "coctel"], "tonalidad": "Mi mayor", "duracion": 3.5, "nota": "Energía y buen humor: salida alegre o cóctel con chispa. El tema lo conoce todo el mundo.", "pdf": "13-la-primavera.pdf", "pdfDesc": "Arreglo para violín y piano (concierto completo)", "imslp": "https://imslp.org/wiki/Violin_Concerto_in_E_major%2C_RV_269_%28Vivaldi%2C_Antonio%29", "audioAcomp": "13-la-primavera-acomp.mp3", "audioCompleta": "13-la-primavera-completa.mp3", "durAcomp": 116, "durCompleta": 116}, {"id": 14, "titulo": "Minueto en sol mayor", "compositor": "Bach / Petzold", "instrumento": "duo", "momentos": ["coctel"], "tonalidad": "Sol mayor", "duracion": 2, "nota": "Breve, elegante y conocido por todos: relleno perfecto de cóctel entre pieza y pieza.", "pdf": "14-minueto.pdf", "pdfDesc": "Selección de un cuaderno de 1725; contiene el Minueto", "imslp": "https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29", "audioAcomp": "14-minueto-acomp.mp3", "audioCompleta": "14-minueto-completa.mp3", "durAcomp": 113, "durCompleta": 113}, {"id": 15, "titulo": "Claro de luna", "compositor": "Debussy", "instrumento": "duo", "momentos": ["cena", "coctel"], "tonalidad": "Re bemol mayor", "duracion": 4.5, "nota": "Ambiente íntimo y refinado para la cena. A dúo, la melodía puede repartirse entre los dos.", "pdf": "15-claro-de-luna.pdf", "pdfDesc": "Piano solo", "imslp": "https://imslp.org/wiki/Suite_bergamasque%2C_CD_82_%28Debussy%2C_Claude%29", "audioAcomp": "15-claro-de-luna-acomp.mp3", "audioCompleta": "15-claro-de-luna-completa.mp3", "durAcomp": 112, "durCompleta": 112}, {"id": 16, "titulo": "Gymnopédie n.º 1", "compositor": "Satie", "instrumento": "duo", "momentos": ["cena", "coctel"], "tonalidad": "Sol mayor", "duracion": 3.5, "nota": "Minimalista y relajante: fondo ideal de cena o cóctel sin imponerse.", "pdf": "16-gymnopedie.pdf", "pdfDesc": "Piano solo (las tres Gymnopédies; la n.º 1 va primero)", "imslp": "https://imslp.org/wiki/3_Gymnop%C3%A9dies_%28Satie%2C_Erik%29", "audioAcomp": "16-gymnopedie-acomp.mp3", "audioCompleta": "16-gymnopedie-completa.mp3", "durAcomp": 131, "durCompleta": 131}, {"id": 17, "titulo": "Salut d'amour", "compositor": "Elgar", "instrumento": "vln", "momentos": ["coctel", "cena"], "tonalidad": "Mi mayor", "duracion": 3, "nota": "Romántica y cantable, un clásico de cóctel y cena para violín.", "pdf": "17-salut-damour.pdf", "pdfDesc": "Violín y piano simplificado", "imslp": "https://imslp.org/wiki/Salut_d%27amour%2C_Op.12_%28Elgar%2C_Edward%29", "audioAcomp": "17-salut-damour-acomp.mp3", "audioCompleta": "17-salut-damour-completa.mp3", "durAcomp": 114, "durCompleta": 114}, {"id": 18, "titulo": "Sicilienne", "compositor": "Fauré", "instrumento": "cel", "momentos": ["coctel", "cena"], "tonalidad": "Sol menor", "duracion": 3.5, "nota": "Melancólica y elegante, con su balanceo de siciliana. Muy bonita en violonchelo.", "pdf": "18-sicilienne.pdf", "pdfDesc": "Violonchelo y piano, con parte de violonchelo", "imslp": "https://imslp.org/wiki/Sicilienne%2C_Op.78_%28Faur%C3%A9%2C_Gabriel%29", "audioAcomp": "18-sicilienne-acomp.mp3", "audioCompleta": "18-sicilienne-completa.mp3", "durAcomp": 119, "durCompleta": 119}, {"id": 19, "titulo": "Humoresque n.º 7", "compositor": "Dvořák", "instrumento": "vln", "momentos": ["coctel"], "tonalidad": "Sol bemol mayor", "duracion": 3, "nota": "Simpática y reconocible al instante: levanta el ánimo del cóctel sin estridencias.", "pdf": "19-humoresque.pdf", "pdfDesc": "Violín y piano", "imslp": "https://imslp.org/wiki/8_Humoresques%2C_Op.101_%28Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn%29", "audioAcomp": "19-humoresque-acomp.mp3", "audioCompleta": "19-humoresque-completa.mp3", "durAcomp": 119, "durCompleta": 119}, {"id": 20, "titulo": "Danza húngara n.º 5", "compositor": "Brahms", "instrumento": "duo", "momentos": ["coctel"], "tonalidad": "Fa sostenido menor", "duracion": 2, "nota": "Corta, rápida y divertida: el golpe de efecto del cóctel. A dúo gana mucha fuerza.", "pdf": "20-danza-hungara.pdf", "pdfDesc": "Parte de violín (arreglo de Joachim)", "imslp": "https://imslp.org/wiki/21_Hungarian_Dances%2C_WoO_1_%28Brahms%2C_Johannes%29", "audioAcomp": "20-danza-hungara-acomp.mp3", "audioCompleta": "20-danza-hungara-completa.mp3", "durAcomp": 108, "durCompleta": 108}, {"id": 21, "titulo": "Preludio de la Suite n.º 1", "compositor": "Bach", "instrumento": "cel", "momentos": ["cena", "firmas"], "tonalidad": "Sol mayor", "duracion": 2.5, "nota": "El violonchelo solo en estado puro: arpegios que llenan la sala. Cena o firmas con personalidad.", "pdf": "21-preludio-suite.pdf", "pdfDesc": "Suite completa para violonchelo solo; el Preludio va primero", "imslp": "https://imslp.org/wiki/Cello_Suite_No.1_in_G_major%2C_BWV_1007_%28Bach%2C_Johann_Sebastian%29", "audioAcomp": "21-preludio-suite-acomp.mp3", "audioCompleta": "21-preludio-suite-completa.mp3", "durAcomp": 118, "durCompleta": 118}, {"id": 22, "titulo": "Après un rêve", "compositor": "Fauré", "instrumento": "cel", "momentos": ["cena", "firmas"], "tonalidad": "Do menor", "duracion": 3, "nota": "Intimista y soñadora, preciosa en violonchelo para cena o un momento recogido.", "pdf": "22-apres-un-reve.pdf", "pdfDesc": "Voz y piano en la tonalidad original (do menor); la melodía sirve para violonchelo", "imslp": "https://imslp.org/wiki/3_Songs%2C_Op.7_%28Faur%C3%A9%2C_Gabriel%29", "audioAcomp": "22-apres-un-reve-acomp.mp3", "audioCompleta": "22-apres-un-reve-completa.mp3", "durAcomp": 123, "durCompleta": 123}, {"id": 23, "titulo": "Nocturno en mi bemol mayor", "compositor": "Chopin", "instrumento": "duo", "momentos": ["cena"], "tonalidad": "Mi bemol mayor", "duracion": 4, "nota": "Romanticismo puro para la cena: melodía amplia que a dúo se puede cantar a dos voces.", "pdf": "23-nocturno.pdf", "pdfDesc": "Violín y piano, con parte de violín", "imslp": "https://imslp.org/wiki/Nocturnes%2C_Op.9_%28Chopin%2C_Fr%C3%A9d%C3%A9ric%29", "audioAcomp": "23-nocturno-acomp.mp3", "audioCompleta": "23-nocturno-completa.mp3", "durAcomp": 125, "durCompleta": 125}, {"id": 24, "titulo": "Vals de las flores", "compositor": "Chaikovski", "instrumento": "duo", "momentos": ["coctel", "salida"], "tonalidad": "Re mayor", "duracion": 3.5, "nota": "Vals luminoso y festivo: cóctel elegante o una salida diferente, bailando.", "pdf": "24-vals-de-las-flores.pdf", "pdfDesc": "Piano solo", "imslp": "https://imslp.org/wiki/The_Nutcracker_%28suite%29%2C_Op.71a_%28Tchaikovsky%2C_Pyotr%29", "audioAcomp": "24-vals-de-las-flores-acomp.mp3", "audioCompleta": "24-vals-de-las-flores-completa.mp3", "durAcomp": 116, "durCompleta": 116}, {"id": 25, "titulo": "Himno a la alegría", "compositor": "Beethoven", "instrumento": "duo", "momentos": ["salida", "coctel"], "tonalidad": "Re mayor", "duracion": 2.5, "nota": "El final feliz que todo el mundo tararea: salida participativa o cierre de cóctel.", "pdf": "25-himno-alegria.pdf", "pdfDesc": "Partitura coral del final (Himno a la alegría)", "imslp": "https://imslp.org/wiki/Symphony_No.9%2C_Op.125_%28Beethoven%2C_Ludwig_van%29", "audioAcomp": "25-himno-alegria-acomp.mp3", "audioCompleta": "25-himno-alegria-completa.mp3", "durAcomp": 111, "durCompleta": 111}];
+const REPERTORIOS = [{"id": "boda-clasica", "nombre": "Boda clásica completa", "desc": "La ceremonia entera, de la entrada a la salida, con las piezas más pedidas.", "piezas": [1, 2, 5, 6, 7, 9, 11, 13, 17, 25]}, {"id": "ceremonia", "nombre": "Ceremonia", "desc": "Entrada, firmas y salida en versión breve y solemne.", "piezas": [2, 1, 5, 6, 10, 11]}, {"id": "coctel", "nombre": "Cóctel elegante", "desc": "Piezas con chispa y conocidas para animar el aperitivo.", "piezas": [13, 14, 17, 19, 20, 24, 16]}, {"id": "cena", "nombre": "Cena", "desc": "Fondo refinado y emotivo que no tapa la conversación.", "piezas": [7, 9, 15, 16, 18, 23, 22]}, {"id": "restaurante", "nombre": "Restaurante / hotel", "desc": "Ambiente continuo para sala o terraza, con clásicos que gustan a todos.", "piezas": [14, 17, 19, 24, 16, 15, 23, 25]}];
+
+const MOMENTOS = {entrada:"Entrada", firmas:"Firmas", salida:"Salida", coctel:"Cóctel", cena:"Cena"};
+const INSTRUMENTOS = {duo:"Dúo", vln:"Violín", cel:"Violonchelo"};
+const byId = id => PIECES.find(p => p.id === id);
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const fmtDur = min => {
+  const total = Math.round(min * 60), m = Math.floor(total / 60), s = total % 60;
+  return s ? m + " min " + s + " s" : m + " min";
+};
+const fmtClock = sec => {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + String(s).padStart(2, "0");
+};
+
+/* ---------- Estado guardado en el móvil ---------- */
+const LS_FAVS = "repertorios.favoritas.v1";
+const LS_LISTS = "repertorios.listas.v1";
+function loadJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+let favoritas = loadJSON(LS_FAVS, []);
+let listas = loadJSON(LS_LISTS, []);
+const saveFavs = () => { try { localStorage.setItem(LS_FAVS, JSON.stringify(favoritas)); } catch (e) {} };
+const saveLists = () => { try { localStorage.setItem(LS_LISTS, JSON.stringify(listas)); } catch (e) {} };
+const isFav = id => favoritas.includes(id);
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const root = $("#toast-root");
+  root.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3200);
+}
+
+/* ---------- Modal ---------- */
+function openModal(html) {
+  const root = $("#modal-root");
+  root.innerHTML = '<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + "</div></div>";
+  root.querySelector(".overlay").addEventListener("click", e => {
+    if (e.target.classList.contains("overlay")) closeModal();
+  });
+  const first = root.querySelector("button, input");
+  if (first) first.focus();
+  return root;
+}
+function closeModal() { $("#modal-root").innerHTML = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ---------- Navegación ---------- */
+let currentView = "obras";
+let lastListView = "obras";
+function showView(name) {
+  stopAllPlayers();
+  currentView = name;
+  if (name !== "ficha") lastListView = name;
+  ["obras","ficha","repertorios","listas","favoritas"].forEach(v => {
+    $("#view-" + v).hidden = v !== name;
+  });
+  document.querySelectorAll(".tab").forEach(t => {
+    t.setAttribute("aria-selected", t.dataset.view === name ||
+      (name === "ficha" && t.dataset.view === lastListView) ? "true" : "false");
+  });
+  window.scrollTo({top: 0});
+}
+document.querySelectorAll(".tab").forEach(t =>
+  t.addEventListener("click", () => showView(t.dataset.view)));
+
+function updateCounts() {
+  const cl = $("#count-listas"), cf = $("#count-favs");
+  cl.hidden = listas.length === 0; cl.textContent = listas.length;
+  cf.hidden = favoritas.length === 0; cf.textContent = favoritas.length;
+}
+
+/* ---------- Tarjetas de obra ---------- */
+const heartSVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21Z" transform="scale(.92) translate(1,0)"/></svg>';
+function badgesHTML(p) {
+  let h = p.momentos.map(m => '<span class="badge momento">' + MOMENTOS[m] + "</span>").join("");
+  h += '<span class="badge">' + INSTRUMENTOS[p.instrumento] + "</span>";
+  h += '<span class="badge tono">' + esc(p.tonalidad) + "</span>";
+  h += '<span class="badge">≈ ' + fmtDur(p.duracion) + "</span>";
+  return h;
+}
+function cardHTML(p) {
+  return '<article class="card">' +
+    "<h3>" + esc(p.titulo) + "</h3>" +
+    '<div class="composer">' + esc(p.compositor) + "</div>" +
+    '<div class="badges">' + badgesHTML(p) + "</div>" +
+    '<div class="card-actions">' +
+      '<button class="icon-btn primary" data-open="' + p.id + '">Ver ficha y pistas</button>' +
+      '<button class="icon-btn fav" data-fav="' + p.id + '" aria-pressed="' + isFav(p.id) +
+        '" aria-label="Marcar como favorita">' + heartSVG + "</button>" +
+      '<button class="icon-btn" data-add="' + p.id + '" aria-label="Añadir a una lista">+ Lista</button>' +
+    "</div></article>";
+}
+function bindCards(container) {
+  container.querySelectorAll("[data-open]").forEach(b =>
+    b.addEventListener("click", () => openFicha(Number(b.dataset.open))));
+  container.querySelectorAll("[data-fav]").forEach(b =>
+    b.addEventListener("click", () => toggleFav(Number(b.dataset.fav))));
+  container.querySelectorAll("[data-add]").forEach(b =>
+    b.addEventListener("click", () => addToListFlow(Number(b.dataset.add))));
+}
+function toggleFav(id) {
+  if (isFav(id)) { favoritas = favoritas.filter(f => f !== id); toast("Quitada de favoritas"); }
+  else { favoritas.push(id); toast("Añadida a favoritas"); }
+  saveFavs(); updateCounts(); renderObras(); renderFavoritas();
+  document.querySelectorAll('[data-fav="' + id + '"]').forEach(b =>
+    b.setAttribute("aria-pressed", isFav(id)));
+}
+
+/* ---------- Filtros y lista de obras ---------- */
+let filtroMomento = "todos", filtroInstrumento = "todos", busqueda = "";
+function buildChips(containerId, options, current, onPick) {
+  const box = $(containerId);
+  box.querySelectorAll(".chip").forEach(c => c.remove());
+  options.forEach(([value, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", value === current ? "true" : "false");
+    b.addEventListener("click", () => onPick(value));
+    box.appendChild(b);
+  });
+}
+function renderChips() {
+  buildChips("#chips-momento",
+    [["todos","Todos"]].concat(Object.entries(MOMENTOS)), filtroMomento,
+    v => { filtroMomento = v; renderChips(); renderObras(); });
+  buildChips("#chips-instrumento",
+    [["todos","Todos"],["vln","Violín"],["cel","Violonchelo"],["duo","Dúo"]], filtroInstrumento,
+    v => { filtroInstrumento = v; renderChips(); renderObras(); });
+}
+function filteredPieces() {
+  const q = norm(busqueda.trim());
+  return PIECES.filter(p =>
+    (filtroMomento === "todos" || p.momentos.includes(filtroMomento)) &&
+    (filtroInstrumento === "todos" || p.instrumento === filtroInstrumento) &&
+    (!q || norm(p.titulo + " " + p.compositor).includes(q)));
+}
+function renderObras() {
+  const list = filteredPieces();
+  const grid = $("#grid-obras");
+  grid.innerHTML = list.map(cardHTML).join("");
+  bindCards(grid);
+  $("#obras-vacio").hidden = list.length > 0;
+  $("#result-count").textContent = list.length === PIECES.length
+    ? "Las 25 obras" : list.length + (list.length === 1 ? " obra" : " obras");
+}
+$("#buscador").addEventListener("input", e => { busqueda = e.target.value; renderObras(); });
+
+function renderFavoritas() {
+  const list = favoritas.map(byId).filter(Boolean);
+  const grid = $("#grid-favoritas");
+  grid.innerHTML = list.map(cardHTML).join("");
+  bindCards(grid);
+  $("#favs-vacio").hidden = list.length > 0;
+}
+
+/* ---------- Repertorios listos ---------- */
+const totalMin = ids => ids.reduce((s, id) => s + (byId(id) ? byId(id).duracion : 0), 0);
+function piecesOlHTML(ids, withActions) {
+  return '<ol class="ol">' + ids.map((id, i) => {
+    const p = byId(id); if (!p) return "";
+    let actions = "";
+    if (withActions) {
+      actions =
+        '<button class="row-btn" data-move="-1" data-i="' + i + '" aria-label="Subir" ' + (i === 0 ? "disabled" : "") + ">↑</button>" +
+        '<button class="row-btn" data-move="1" data-i="' + i + '" aria-label="Bajar" ' + (i === ids.length - 1 ? "disabled" : "") + ">↓</button>" +
+        '<button class="row-btn" data-remove="' + i + '" aria-label="Quitar de la lista">✕</button>';
+    }
+    return "<li><span class=\"num\"></span>" +
+      '<div class="t"><b>' + esc(p.titulo) + "</b><span>" + esc(p.compositor) + " · " +
+      INSTRUMENTOS[p.instrumento] + " · " + p.momentos.map(m => MOMENTOS[m]).join("/") + "</span></div>" +
+      '<span class="dur">' + fmtDur(p.duracion) + "</span>" + actions + "</li>";
+  }).join("") + "</ol>";
+}
+function renderRepertorios() {
+  $("#lista-repertorios").innerHTML = REPERTORIOS.map(r =>
+    '<article class="rep-card"><h3>' + esc(r.nombre) + "</h3>" +
+    '<div class="rep-meta">' + r.piezas.length + " piezas · ≈ " + fmtDur(totalMin(r.piezas)) + "</div>" +
+    '<p class="rep-desc">' + esc(r.desc) + "</p>" +
+    piecesOlHTML(r.piezas, false) +
+    '<button class="btn btn-plum" data-copy-rep="' + r.id + '">Copiar a Mis listas</button>' +
+    "</article>").join("");
+  document.querySelectorAll("[data-copy-rep]").forEach(b =>
+    b.addEventListener("click", () => copyRepertorio(b.dataset.copyRep)));
+}
+function copyRepertorio(repId) {
+  const r = REPERTORIOS.find(x => x.id === repId); if (!r) return;
+  let nombre = r.nombre, n = 2;
+  while (listas.some(l => l.nombre === nombre)) nombre = r.nombre + " (" + (n++) + ")";
+  listas.push({id: "l" + Date.now(), nombre, piezas: r.piezas.slice()});
+  saveLists(); updateCounts(); renderListas();
+  toast("«" + nombre + "» copiado a Mis listas");
+}
+
+/* ---------- Mis listas ---------- */
+function renderListas() {
+  const box = $("#lista-listas");
+  if (!listas.length) {
+    box.innerHTML = '<div class="empty"><span class="serif">Todavía no tenéis listas</span>' +
+      "Copiad un repertorio listo o cread una lista nueva y añadid obras con el botón «+ Lista».</div>";
+    return;
+  }
+  box.innerHTML = listas.map(l =>
+    '<article class="rep-card" data-list="' + l.id + '"><h3>' + esc(l.nombre) + "</h3>" +
+    '<div class="rep-meta">' + l.piezas.length + (l.piezas.length === 1 ? " pieza" : " piezas") +
+    " · ≈ " + fmtDur(totalMin(l.piezas)) + "</div>" +
+    (l.piezas.length ? piecesOlHTML(l.piezas, true)
+      : '<p class="rep-desc">Lista vacía: añade obras desde la pestaña Obras con «+ Lista».</p>') +
+    '<div class="pdf-actions">' +
+      '<button class="icon-btn" data-rename="' + l.id + '">Renombrar</button>' +
+      '<button class="icon-btn" data-delete="' + l.id + '">Borrar lista</button>' +
+    "</div></article>").join("");
+  box.querySelectorAll("[data-list]").forEach(card => {
+    const lista = listas.find(l => l.id === card.dataset.list);
+    card.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => {
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.move);
+      if (j < 0 || j >= lista.piezas.length) return;
+      const tmp = lista.piezas[i]; lista.piezas[i] = lista.piezas[j]; lista.piezas[j] = tmp;
+      saveLists(); renderListas();
+    }));
+    card.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+      const removed = lista.piezas.splice(Number(b.dataset.remove), 1)[0];
+      saveLists(); renderListas();
+      toast("«" + byId(removed).titulo + "» quitada de la lista");
+    }));
+    card.querySelectorAll(".ol .t").forEach((el, i) => {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", () => openFicha(lista.piezas[i]));
+    });
+  });
+  box.querySelectorAll("[data-rename]").forEach(b =>
+    b.addEventListener("click", () => renameList(b.dataset.rename)));
+  box.querySelectorAll("[data-delete]").forEach(b =>
+    b.addEventListener("click", () => deleteList(b.dataset.delete)));
+}
+function renameList(id) {
+  const lista = listas.find(l => l.id === id); if (!lista) return;
+  const root = openModal("<h3>Renombrar lista</h3>" +
+    '<input class="text-input" id="rename-input" value="' + esc(lista.nombre) + '" aria-label="Nombre de la lista">' +
+    '<div class="close-row"><button class="btn btn-soft" data-close>Cancelar</button>' +
+    '<button class="btn btn-plum" id="rename-ok">Guardar</button></div>');
+  root.querySelector("[data-close]").addEventListener("click", closeModal);
+  root.querySelector("#rename-ok").addEventListener("click", () => {
+    const v = root.querySelector("#rename-input").value.trim();
+    if (v) { lista.nombre = v; saveLists(); renderListas(); }
+    closeModal();
+  });
+}
+function deleteList(id) {
+  const lista = listas.find(l => l.id === id); if (!lista) return;
+  const root = openModal("<h3>Borrar lista</h3><p>¿Borrar «" + esc(lista.nombre) +
+    "» con sus " + lista.piezas.length + " piezas? No se puede deshacer.</p>" +
+    '<div class="close-row"><button class="btn btn-soft" data-close>Cancelar</button>' +
+    '<button class="btn btn-plum" id="delete-ok">Sí, borrar</button></div>');
+  root.querySelector("[data-close]").addEventListener("click", closeModal);
+  root.querySelector("#delete-ok").addEventListener("click", () => {
+    listas = listas.filter(l => l.id !== id);
+    saveLists(); updateCounts(); renderListas(); closeModal();
+    toast("Lista borrada");
+  });
+}
+function newListFlow(afterCreate) {
+  const root = openModal("<h3>Nueva lista</h3>" +
+    '<input class="text-input" id="newlist-input" placeholder="Ej.: Boda del 12 de septiembre" aria-label="Nombre de la lista nueva">' +
+    '<div class="close-row"><button class="btn btn-soft" data-close>Cancelar</button>' +
+    '<button class="btn btn-plum" id="newlist-ok">Crear lista</button></div>');
+  root.querySelector("[data-close]").addEventListener("click", closeModal);
+  const input = root.querySelector("#newlist-input");
+  root.querySelector("#newlist-ok").addEventListener("click", () => {
+    const nombre = input.value.trim() || "Mi lista";
+    const lista = {id: "l" + Date.now(), nombre, piezas: []};
+    listas.push(lista); saveLists(); updateCounts(); renderListas();
+    closeModal();
+    if (afterCreate) afterCreate(lista); else toast("Lista «" + nombre + "» creada");
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") root.querySelector("#newlist-ok").click();
+  });
+}
+$("#btn-nueva-lista").addEventListener("click", () => newListFlow(null));
+
+function addToListFlow(pieceId) {
+  const p = byId(pieceId);
+  const choices = listas.map(l =>
+    '<button class="list-choice" data-choice="' + l.id + '">' + esc(l.nombre) +
+    "<span>" + l.piezas.length + (l.piezas.length === 1 ? " pieza" : " piezas") + "</span></button>").join("");
+  const root = openModal("<h3>Añadir a una lista</h3><p>«" + esc(p.titulo) + "» (" + esc(p.compositor) + ")</p>" +
+    (listas.length ? choices : "<p>Todavía no hay listas. Crea la primera:</p>") +
+    '<button class="list-choice" data-choice="__new">+ Nueva lista…</button>' +
+    '<div class="close-row"><button class="btn btn-soft" data-close>Cancelar</button></div>');
+  root.querySelector("[data-close]").addEventListener("click", closeModal);
+  root.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.choice === "__new") {
+      closeModal();
+      newListFlow(lista => addPieceToList(lista, pieceId));
+    } else {
+      const lista = listas.find(l => l.id === b.dataset.choice);
+      closeModal();
+      addPieceToList(lista, pieceId);
+    }
+  }));
+}
+function addPieceToList(lista, pieceId) {
+  const p = byId(pieceId);
+  if (lista.piezas.includes(pieceId)) {
+    const root = openModal("<h3>Ya está en la lista</h3><p>«" + esc(p.titulo) +
+      "» ya está en «" + esc(lista.nombre) + "»: si la añades otra vez, sonaría dos veces en el evento.</p>" +
+      '<div class="close-row"><button class="btn btn-soft" data-close>Cancelar</button>' +
+      '<button class="btn btn-plum" id="dup-ok">Añadir igualmente</button></div>');
+    root.querySelector("[data-close]").addEventListener("click", closeModal);
+    root.querySelector("#dup-ok").addEventListener("click", () => {
+      lista.piezas.push(pieceId); saveLists(); renderListas(); closeModal();
+      toast("Añadida otra vez a «" + lista.nombre + "»");
+    });
+    return;
+  }
+  lista.piezas.push(pieceId); saveLists(); renderListas();
+  toast("«" + p.titulo + "» añadida a «" + lista.nombre + "»");
+}
+
+/* ---------- Reproductor con tono y tempo independientes ---------- */
+let audioCtx = null;
+const bufferCache = {};
+const activePlayers = new Set();
+function ensureCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function stopAllPlayers() { activePlayers.forEach(pl => pl.pause()); }
+
+const playSVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>';
+const pauseSVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>';
+
+function playerHTML(p, kind) {
+  const isAcomp = kind === "acomp";
+  const title = isAcomp ? "Solo acompañamiento" : "Pista completa";
+  const sub = isAcomp
+    ? "Para tocar encima: piano y cuerdas, sin la melodía."
+    : "Con " + (p.instrumento === "cel" ? "violonchelo" : p.instrumento === "vln" ? "violín" : "violín y violonchelo") +
+      ", para escucharla y practicar.";
+  const src = isAcomp ? p.audioAcomp : p.audioCompleta;
+  const dur = isAcomp ? p.durAcomp : p.durCompleta;
+  const id = "pl-" + p.id + "-" + kind;
+  return '<div class="player" id="' + id + '">' +
+    "<h3>" + title + '</h3><p class="sub">' + sub + "</p>" +
+    '<div class="play-row">' +
+      '<button class="play-btn" data-play aria-label="Reproducir ' + title.toLowerCase() + '">' + playSVG + "</button>" +
+      '<div class="progress-wrap">' +
+        '<input type="range" data-progress min="0" max="1000" value="0" aria-label="Posición de la pista">' +
+        '<div class="times"><span data-current>0:00</span><span data-total>' + fmtClock(dur) + "</span></div>" +
+      "</div></div>" +
+    '<div class="sliders">' +
+      '<div class="slider-row"><label>Tono <output data-tono-out>0 semitonos</output></label>' +
+        '<input type="range" data-tono min="-6" max="6" step="1" value="0" aria-label="Tono en semitonos"></div>' +
+      '<div class="slider-row"><label>Tempo <output data-tempo-out>100 %</output></label>' +
+        '<input type="range" data-tempo min="50" max="125" step="1" value="100" aria-label="Tempo en porcentaje"></div>' +
+    "</div>" +
+    '<div class="player-foot">' +
+      '<button class="icon-btn" data-reset>Restablecer tono y tempo</button>' +
+      '<a class="icon-btn" href="' + src + '" download style="text-decoration:none">Descargar MP3</a>' +
+      '<span class="hint" data-status></span>' +
+    "</div></div>";
+}
+
+function initPlayer(rootEl, src) {
+  const btn = rootEl.querySelector("[data-play]");
+  const progress = rootEl.querySelector("[data-progress]");
+  const current = rootEl.querySelector("[data-current]");
+  const total = rootEl.querySelector("[data-total]");
+  const tono = rootEl.querySelector("[data-tono]");
+  const tempo = rootEl.querySelector("[data-tempo]");
+  const tonoOut = rootEl.querySelector("[data-tono-out]");
+  const tempoOut = rootEl.querySelector("[data-tempo-out]");
+  const status = rootEl.querySelector("[data-status]");
+  const player = {
+    shifter: null, gain: null, playing: false, loading: false,
+    duration: 0, scrubbing: false,
+    pause() {
+      if (this.playing && this.shifter) {
+        try { this.shifter.disconnect(); } catch (e) {}
+        this.playing = false;
+        btn.innerHTML = playSVG;
+        btn.setAttribute("aria-label", "Reproducir");
+      }
+    }
+  };
+  activePlayers.add(player);
+
+  function applySettings() {
+    const semi = Number(tono.value), pct = Number(tempo.value);
+    tonoOut.textContent = (semi > 0 ? "+" : "") + semi + (Math.abs(semi) === 1 ? " semitono" : " semitonos");
+    tempoOut.textContent = pct + " %";
+    if (player.shifter) {
+      player.shifter.pitchSemitones = semi;
+      player.shifter.tempo = pct / 100;
+    }
+  }
+  tono.addEventListener("input", applySettings);
+  tempo.addEventListener("input", applySettings);
+  rootEl.querySelector("[data-reset]").addEventListener("click", () => {
+    tono.value = 0; tempo.value = 100; applySettings();
+    toast("Tono y tempo restablecidos");
+  });
+  applySettings();
+
+  async function loadBuffer() {
+    if (bufferCache[src]) return bufferCache[src];
+    const ctx = ensureCtx();
+    status.textContent = "Cargando pista…";
+    const res = await fetch(src);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    bufferCache[src] = buf;
+    status.textContent = "";
+    return buf;
+  }
+  async function toggle() {
+    if (player.loading) return;
+    if (player.playing) { player.pause(); return; }
+    stopAllPlayers();
+    const ctx = ensureCtx();
+    if (!player.shifter) {
+      player.loading = true;
+      btn.innerHTML = '<span class="loading">…</span>';
+      try {
+        const buf = await loadBuffer();
+        player.duration = buf.duration;
+        total.textContent = fmtClock(buf.duration);
+        player.gain = ctx.createGain();
+        player.gain.gain.value = 0.95;
+        player.gain.connect(ctx.destination);
+        player.shifter = new window.SoundTouchJS.PitchShifter(ctx, buf, 4096, () => {
+          // fin de la pista
+          player.pause();
+          if (player.shifter) player.shifter.percentagePlayed = 0;
+          progress.value = 0; current.textContent = "0:00";
+        });
+        player.shifter.on("play", detail => {
+          if (player.scrubbing) return;
+          current.textContent = fmtClock(detail.timePlayed);
+          if (player.duration) progress.value = Math.round(1000 * detail.timePlayed / player.duration);
+        });
+        applySettings();
+      } catch (e) {
+        status.textContent = "No se pudo cargar la pista. Revisa la conexión e inténtalo otra vez.";
+        btn.innerHTML = playSVG;
+        player.loading = false;
+        return;
+      }
+      player.loading = false;
+    }
+    player.shifter.connect(player.gain);
+    player.playing = true;
+    btn.innerHTML = pauseSVG;
+    btn.setAttribute("aria-label", "Pausar");
+  }
+  btn.addEventListener("click", toggle);
+  progress.addEventListener("pointerdown", () => { player.scrubbing = true; });
+  progress.addEventListener("input", () => {
+    if (player.duration) current.textContent = fmtClock(player.duration * progress.value / 1000);
+  });
+  progress.addEventListener("change", async () => {
+    player.scrubbing = false;
+    if (!player.shifter) {
+      // buscar antes de la primera reproducción: cargar y posicionar
+      await toggle();
+      if (!player.shifter) return;
+    }
+    player.shifter.percentagePlayed = progress.value / 1000;
+    current.textContent = fmtClock((player.duration || 0) * progress.value / 1000);
+  });
+  return player;
+}
+
+/* ---------- Ficha de obra ---------- */
+function openFicha(id) {
+  const p = byId(id); if (!p) return;
+  stopAllPlayers();
+  activePlayers.clear();
+  const pdfBox = p.pdf
+    ? '<div class="pdf-box"><h3>Partitura (PDF)</h3><p>' + esc(p.pdfDesc) +
+      " · edición de dominio público de IMSLP.</p>" +
+      '<div class="pdf-actions">' +
+      '<a class="btn btn-plum" href="' + p.pdf + '" target="_blank" rel="noopener">Ver partitura</a>' +
+      '<a class="btn btn-soft" href="' + p.pdf + '" download>Descargar PDF</a>' +
+      '<a class="btn btn-soft" href="' + p.imslp + '" target="_blank" rel="noopener">Ficha en IMSLP</a>' +
+      "</div></div>"
+    : '<div class="pdf-box"><h3>Partitura</h3><p>De esta obra no hay edición de dominio público en IMSLP ' +
+      "(solo arreglos modernos), así que no va el PDF dentro. Puedes verla en IMSLP:</p>" +
+      '<div class="pdf-actions"><a class="btn btn-plum" href="' + p.imslp +
+      '" target="_blank" rel="noopener">Ver en IMSLP</a></div></div>';
+  $("#view-ficha").innerHTML =
+    '<button class="back" id="btn-back">← Volver</button>' +
+    "<h2>" + esc(p.titulo) + "</h2>" +
+    '<p class="composer">' + esc(p.compositor) + "</p>" +
+    '<div class="badges">' + badgesHTML(p) + "</div>" +
+    '<p class="note">' + esc(p.nota) + "</p>" +
+    '<div class="pdf-actions">' +
+      '<button class="icon-btn fav" data-fav="' + p.id + '" aria-pressed="' + isFav(p.id) + '">' +
+        heartSVG + " Favorita</button>" +
+      '<button class="icon-btn" data-add="' + p.id + '">+ Añadir a una lista</button>' +
+    "</div>" +
+    playerHTML(p, "completa") +
+    playerHTML(p, "acomp") +
+    '<p class="section-sub">El tono (−6 a +6 semitonos) y el tempo (50–125 %) se pueden cambiar a la vez y son independientes: subir el tono no acelera la pista.</p>' +
+    pdfBox;
+  showView("ficha");
+  $("#btn-back").addEventListener("click", () => showView(lastListView));
+  bindCards($("#view-ficha"));
+  initPlayer($("#pl-" + p.id + "-completa"), p.audioCompleta);
+  initPlayer($("#pl-" + p.id + "-acomp"), p.audioAcomp);
+}
+
+/* ---------- Guardar en el móvil ---------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstall = e;
+});
+function openGuardar() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const root = openModal(
+    "<h3>Guardar en mi móvil</h3>" +
+    "<p>No hace falta pulsar el enlace cada vez: dejad la app en la pantalla de inicio y se abrirá como una app más, con su icono de violín y violonchelo.</p>" +
+    "<p><strong>iPhone (Safari):</strong></p>" +
+    '<ol class="steps"><li>Abrid esta página en <strong>Safari</strong> (si estáis en WhatsApp, pulsad el enlace y luego «Abrir en Safari» o copiadlo en Safari).</li>' +
+    "<li>Pulsad el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>" +
+    "<li>Elegid <strong>«Añadir a pantalla de inicio»</strong> y confirmad con «Añadir». Quedará con el nombre «Repertorios».</li></ol>" +
+    "<p><strong>Android (Chrome):</strong></p>" +
+    '<ol class="steps"><li>Abrid esta página en <strong>Chrome</strong>.</li>' +
+    "<li>Pulsad el menú <strong>⋮</strong> de arriba a la derecha.</li>" +
+    "<li>Elegid <strong>«Añadir a pantalla de inicio»</strong> o <strong>«Instalar app»</strong> y confirmad.</li></ol>" +
+    (deferredInstall
+      ? '<p><button class="btn btn-plum" id="btn-install">Instalar ahora en este móvil</button></p>' : "") +
+    "<p>Y tranquilas: <strong>el enlace sigue funcionando siempre</strong>. Podéis guardarlo también en favoritos del navegador o dejarlo en el chat de WhatsApp; una vez añadida a la pantalla de inicio, ya no necesitaréis buscarlo.</p>" +
+    '<div class="close-row"><button class="btn btn-plum" data-close>Entendido</button></div>');
+  root.querySelector("[data-close]").addEventListener("click", closeModal);
+  const installBtn = root.querySelector("#btn-install");
+  if (installBtn) installBtn.addEventListener("click", async () => {
+    closeModal();
+    deferredInstall["prompt"]();
+    const choice = await deferredInstall.userChoice;
+    if (choice && choice.outcome === "accepted") toast("App guardada en la pantalla de inicio");
+    deferredInstall = null;
+  });
+}
+$("#btn-guardar").addEventListener("click", openGuardar);
+
+/* ---------- Código de acceso ---------- */
+/* Solo se guarda un hash con sal e iteraciones del código, nunca el código
+   en claro. Es una barrera disuasoria para una página estática: quien tenga
+   el enlace y el código puede entrar, y el código se puede cambiar. */
+const ACCESS_HASH = "550804b1f6e0d9a93213c757e7f2cf9d9029e6a55bb2c4d26cd079423c7ce679";
+const ACCESS_HASH_FALLBACK = "9ee3a9f04f180d2a";
+const REMEMBER_TOKEN = "d2b71a9df32302fcab69e021bf8bfe2af0b0856ad7387929a27e9a9932c6dec9";
+const LS_ACCESS = "repertorios.acceso.v1";
+let appStarted = false;
+
+function normalizeCode(value) {
+  return String(value || "").trim().toUpperCase().replace(/[\s\-_]+/g, "");
+}
+function fallbackHash(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
+async function codeMatches(value) {
+  const normalized = normalizeCode(value);
+  if (!normalized) return false;
+  if (window.crypto && crypto.subtle && window.TextEncoder) {
+    try {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw", enc.encode(normalized), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        {name: "PBKDF2", salt: enc.encode("repertorios-eventos-v1"),
+         iterations: 210000, hash: "SHA-256"}, key, 256);
+      const hex = Array.from(new Uint8Array(bits))
+        .map(b => b.toString(16).padStart(2, "0")).join("");
+      return hex === ACCESS_HASH;
+    } catch (e) { /* sigue con el hash de reserva */ }
+  }
+  return fallbackHash(normalized, 2026) === ACCESS_HASH_FALLBACK;
+}
+function startAppOnce() {
+  if (appStarted) return;
+  appStarted = true;
+  renderChips();
+  renderObras();
+  renderRepertorios();
+  renderListas();
+  renderFavoritas();
+  updateCounts();
+}
+function unlockApp() {
+  $("#lock-screen").hidden = true;
+  $("#app").hidden = false;
+  startAppOnce();
+}
+function lockApp() {
+  stopAllPlayers();
+  closeModal();
+  try { localStorage.removeItem(LS_ACCESS); } catch (e) {}
+  $("#app").hidden = true;
+  $("#lock-screen").hidden = false;
+  const input = $("#access-input");
+  input.value = "";
+  $("#access-error").textContent = "";
+  window.scrollTo({top: 0});
+  setTimeout(() => input.focus(), 60);
+}
+$("#btn-salir").addEventListener("click", lockApp);
+$("#access-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("#access-input");
+  const btn = $("#access-btn");
+  const error = $("#access-error");
+  const card = $("#lock-card");
+  btn.disabled = true;
+  error.textContent = "";
+  const ok = await codeMatches(input.value);
+  btn.disabled = false;
+  if (ok) {
+    try { localStorage.setItem(LS_ACCESS, REMEMBER_TOKEN); } catch (err) {}
+    input.value = "";
+    unlockApp();
+    toast("Bienvenidas");
+  } else {
+    error.textContent = "Ese código no es correcto. Revísalo e inténtalo otra vez.";
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+    input.select();
+  }
+});
+
+/* ---------- Arranque ---------- */
+(function initAccess() {
+  let remembered = null;
+  try { remembered = localStorage.getItem(LS_ACCESS); } catch (e) {}
+  if (remembered === REMEMBER_TOKEN) unlockApp();
+})();
+</script>
+</body>
+</html>
